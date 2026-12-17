@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC Virtual 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;color:white;
+ background:#101827;overflow:hidden
+}
+.desktop{
+ height:100vh;padding:20px;
+ background:linear-gradient(135deg,#07172d,#17466d,#101827);
+}
+.icons{display:grid;grid-template-columns:85px;gap:15px}
+.app{text-align:center;padding:10px;cursor:pointer;border-radius:10px}
+.app:hover{background:#ffffff30}
+.app span{display:block;font-size:35px;margin-bottom:5px}
+.window{
+ display:none;position:absolute;top:12%;left:12%;
+ width:min(550px,80%);min-height:250px;
+ background:#182538;border:1px solid #526780;
+ border-radius:12px;overflow:hidden;
+ box-shadow:0 15px 40px #0009;z-index:5;
+}
+.header{
+ background:#263c58;padding:12px;
+ display:flex;justify-content:space-between;
+ cursor:move
+}
+.close{cursor:pointer;color:#ff8585}
+.content{padding:18px;min-height:190px}
+input,textarea{
+ padding:10px;border:0;border-radius:6px;
+ background:#eaf0fa;color:#111;width:100%;
+ margin:5px 0
+}
+button{
+ padding:10px 14px;border:0;border-radius:7px;
+ background:#287be8;color:white;cursor:pointer;
+ margin:4px
+}
+button:hover{background:#4593ff}
+.taskbar{
+ position:absolute;bottom:0;width:100%;
+ height:55px;background:#101827ed;
+ display:flex;align-items:center;
+ justify-content:center;gap:12px;z-index:20
+}
+.taskbar button{background:#253954}
+#clock{position:absolute;right:15px;font-size:13px}
+#startMenu{
+ display:none;position:absolute;bottom:65px;left:50%;
+ transform:translateX(-50%);
+ width:290px;background:#182538;
+ border:1px solid #526780;border-radius:15px;
+ padding:18px;z-index:30;
+}
+.startItem{padding:12px;cursor:pointer;border-radius:8px}
+.startItem:hover{background:#ffffff20}
+#gameResult{font-size:22px}
+</style>
+</head>
+<body>
+
+<div class="desktop">
+<h2>💻 Meu PC Virtual</h2>
+
+<div class="icons">
+ <div class="app" onclick="openApp('files')">
+ <span>📁</span>Arquivos</div>
+ <div class="app" onclick="openApp('calc')">
+ <span>🧮</span>Calculadora</div>
+ <div class="app" onclick="openApp('browser')">
+ <span>🌐</span>Navegador</div>
+ <div class="app" onclick="openApp('terminal')">
+ <span>⌨️</span>Terminal</div>
+ <div class="app" onclick="openApp('notes')">
+ <span>📝</span>Bloco de notas</div>
+ <div class="app" onclick="openApp('games')">
+ <span>🎮</span>Jogos</div>
+ <div class="app" onclick="openApp('calendar')">
+ <span>📅</span>Calendário</div>
+</div>
+
+<!-- ARQUIVOS -->
+<div class="window" id="files">
+ <div class="header">📁 Explorador de arquivos
+ <span class="close" onclick="closeApp('files')">✖</span></div>
+ <div class="content">
+ <h3>Meus arquivos</h3>
+ 📂 Documentos<br><br>
+ 🖼️ Imagens<br><br>
+ 🎵 Músicas<br><br>
+ 📥 Downloads
+ </div>
+</div>
+
+<!-- CALCULADORA -->
+<div class="window" id="calc">
+ <div class="header">🧮 Calculadora
+ <span class="close" onclick="closeApp('calc')">✖</span></div>
+ <div class="content">
+ <input id="display" placeholder="Ex: 10+5*2">
+ <button onclick="calculate()">Calcular</button>
+ <h3 id="result"></h3>
+ </div>
+</div>
+
+<!-- NAVEGADOR -->
+<div class="window" id="browser">
+ <div class="header">🌐 Navegador
+ <span class="close" onclick="closeApp('browser')">✖</span></div>
+ <div class="content">
+ <input id="url" placeholder="https://example.com">
+ <button onclick="browse()">Abrir site</button>
+ <p>Seu navegador virtual.</p>
+ </div>
+</div>
+
+<!-- TERMINAL -->
+<div class="window" id="terminal">
+ <div class="header">⌨️ Terminal
+ <span class="close" onclick="closeApp('terminal')">✖</span></div>
+ <div class="content">
+ <p>PC Virtual 2.0 - Digite help</p>
+ <input id="command" placeholder="Comando">
+ <button onclick="runCommand()">Executar</button>
+ <p id="output"></p>
+ </div>
+</div>
+
+<!-- NOTAS -->
+<div class="window" id="notes">
+ <div class="header">📝 Bloco de notas
+ <span class="close" onclick="closeApp('notes')">✖</span></div>
+ <div class="content">
+ <textarea id="notepad" rows="7"
+ placeholder="Escreva suas notas..."></textarea>
+ <button onclick="saveNotes()">Salvar</button>
+ <span id="saved"></span>
+ </div>
+</div>
+
+<!-- JOGOS -->
+<div class="window" id="games">
+ <div class="header">🎮 Jogos
+ <span class="close" onclick="closeApp('games')">✖</span></div>
+ <div class="content">
+ <h3>Jogo de cliques</h3>
+ <p>Faça pontos clicando no botão!</p>
+ <h2 id="score">0 pontos</h2>
+ <button onclick="addPoint()">CLICAR 🎯</button>
+ <button onclick="resetGame()">Reiniciar</button>
+ </div>
+</div>
+
+<!-- CALENDÁRIO -->
+<div class="window" id="calendar">
+ <div class="header">📅 Calendário
+ <span class="close" onclick="closeApp('calendar')">✖</span></div>
+ <div class="content">
+ <h2 id="date"></h2>
+ <p id="fullDate"></p>
+ </div>
+</div>
+
+</div>
+
+<!-- MENU INICIAR -->
+<div id="startMenu">
+ <h3>🪟 Iniciar</h3>
+ <div class="startItem" onclick="openApp('files')">📁 Arquivos</div>
+ <div class="startItem" onclick="openApp('calc')">🧮 Calculadora</div>
+ <div class="startItem" onclick="openApp('browser')">🌐 Navegador</div>
+ <div class="startItem" onclick="openApp('notes')">📝 Notas</div>
+ <div class="startItem" onclick="openApp('games')">🎮 Jogos</div>
+ <div class="startItem" onclick="openApp('calendar')">📅 Calendário</div>
+</div>
+
+<div class="taskbar">
+ <button onclick="toggleStart()">🪟</button>
+ <button onclick="openApp('files')">📁</button>
+ <button onclick="openApp('browser')">🌐</button>
+ <button onclick="openApp('games')">🎮</button>
+ <span id="clock"></span>
+</div>
+
+<script>
+function openApp(id){
+ document.getElementById(id).style.display="block";
+ document.getElementById("startMenu").style.display="none";
+}
+function closeApp(id){
+ document.getElementById(id).style.display="none";
+}
+function toggleStart(){
+ let menu=document.getElementById("startMenu");
+ menu.style.display=menu.style.display==="block"?"none":"block";
+}
+
+// CALCULADORA
+function calculate(){
+ let v=document.getElementById("display").value.trim();
+ let result=document.getElementById("result");
+ if(!/^[0-9+\-*/().%\s]+$/.test(v)){
+ result.textContent="Conta inválida";
+ return;
+ }
+ try{
+ let tokens=v.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/()%]/g);
+ if(!tokens || tokens.join("")!==v.replace(/\s/g,""))
+ throw Error();
+ let pos=0;
+ function expression(){
+  let n=term();
+  while(tokens[pos]==="+"||tokens[pos]==="-"){
+   let op=tokens[pos++];
+   let b=term();
+   n=op==="+"?n+b:n-b;
+  }
+  return n;
+ }
+ function term(){
+  let n=factor();
+  while(["*","/","%"].includes(tokens[pos])){
+   let op=tokens[pos++];
+   let b=factor();
+   if((op==="/"||op==="%")&&b===0)throw Error();
+   n=op==="*"?n*b:op==="/"?n/b:n%b;
+  }
+  return n;
+ }
+ function factor(){
+  let t=tokens[pos++];
+  if(t==="+")return factor();
+  if(t==="-")return -factor();
+  if(t==="("){
+   let n=expression();
+   if(tokens[pos++]!==")")throw Error();
+   return n;
+  }
+  if(!t||!/^(\d+\.?\d*|\.\d+)$/.test(t))throw Error();
+  return Number(t);
+ }
+ let answer=expression();
+ if(pos!==tokens.length||!Number.isFinite(answer))throw Error();
+ result.textContent="Resultado: "+answer;
+ }catch(e){result.textContent="Conta inválida";}
+}
+
+// NAVEGADOR
+function browse(){
+ let value=document.getElementById("url").value.trim();
+ try{
+ let address=new URL(value);
+ if(!["http:","https:"].includes(address.protocol))throw Error();
+ window.open(address.href,"_blank");
+ }catch(e){alert("Digite um endereço válido começando com https://");}
+}
+
+// TERMINAL
+function runCommand(){
+ let cmd=document.getElementById("command").value.toLowerCase().trim();
+ let messages={
+ help:"Comandos: help, hello, date, version, clear",
+ hello:"Olá! Bem-vindo ao PC Virtual!",
+ date:new Date().toLocaleString("pt-BR"),
+ version:"PC Virtual versão 2.0",
+ clear:""
+ };
+ document.getElementById("output").textContent=
+ messages[cmd]??"Comando não encontrado.";
+}
+
+// NOTAS
+document.getElementById("notepad").value=
+ localStorage.getItem("myNotes")||"";
+function saveNotes(){
+ localStorage.setItem("myNotes",
+ document.getElementById("notepad").value);
+ document.getElementById("saved").textContent="Salvo!";
+}
+
+// JOGO
+let points=0;
+function addPoint(){
+ points++;
+ document.getElementById("score").textContent=points+" pontos";
+}
+function resetGame(){
+ points=0;
+ document.getElementById("score").textContent="0 pontos";
+}
+
+// RELÓGIO
+function updateTime(){
+ let now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("date").textContent=
+ now.toLocaleDateString("pt-BR");
+ document.getElementById("fullDate").textContent=
+ now.toLocaleDateString("pt-BR",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+setInterval(updateTime,1000);
+updateTime();
+
+// JANELAS ARRASTÁVEIS
+document.querySelectorAll(".window").forEach(win=>{
+ let header=win.querySelector(".header");
+ let x=0,y=0,drag=false;
+ header.addEventListener("pointerdown",e=>{
+ if(e.target.classList.contains("close"))return;
+ drag=true;
+ x=e.clientX-win.offsetLeft;
+ y=e.clientY-win.offsetTop;
+ header.setPointerCapture(e.pointerId);
+ });
+ header.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-x))+"px";
+ win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight-55,e.clientY-y))+"px";
+ });
+ header.addEventListener("pointerup",()=>drag=false);
+});
+</script>
+</body>
+</html>
